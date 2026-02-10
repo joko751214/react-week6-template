@@ -3,6 +3,7 @@ import { Home } from '../views/frontend/Homepage';
 import { Products } from '../views/frontend/Products';
 import { Product } from '../views/frontend/Product';
 import { Cart } from '../views/frontend/Cart';
+import { Checkout } from '../views/frontend/Checkout';
 import { Dashboard } from '../views/backend/layout/Dashboard';
 import { ManageProducts } from '../views/backend/ManageProducts';
 import { Login } from '../views/backend/Login';
@@ -28,6 +29,10 @@ export const routes = [
         path: 'cart',
         element: <Cart />,
       },
+      {
+        path: 'checkout',
+        element: <Checkout />,
+      },
     ],
   },
   {
@@ -35,7 +40,7 @@ export const routes = [
     element: <Dashboard />,
     children: [
       {
-        path: '',
+        path: 'product',
         element: <ManageProducts />,
       },
     ],
