@@ -1,11 +1,13 @@
 import { useParams, Link } from 'react-router';
 import { getPublicProduct } from '@/api/server/products';
 import { useCart } from '@/context/CartContext';
+import { useBtnLoading } from '@/utils/util';
 
 export const Product = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { btnLoading, withBtnLoading } = useBtnLoading();
 
   const loadProduct = async () => {
     try {
@@ -27,12 +29,14 @@ export const Product = () => {
   const { addToCart } = useCart();
   const handleAddToCart = async () => {
     if (!product) return;
-    try {
-      const data = { product_id: product.id, qty: 1 };
-      await addToCart(data);
-    } catch (err) {
-      // 錯誤訊息在 context 已處理
-    }
+    await withBtnLoading(`cart_${product.id}`, async () => {
+      try {
+        const data = { product_id: product.id, qty: 1 };
+        await addToCart(data);
+      } catch (err) {
+        console.log(err);
+      }
+    });
   };
 
   if (loading) {
@@ -95,7 +99,7 @@ export const Product = () => {
               <button
                 type="button"
                 onClick={() => handleAddToCart()}
-                disabled={!product.is_enabled}
+                disabled={btnLoading[`cart_${product.id}`]}
                 className="cart-btn"
               >
                 加入購物車

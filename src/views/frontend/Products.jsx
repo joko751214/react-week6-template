@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { getPublicProducts } from '@/api/server/products';
 import { categories } from '@/utils/enum';
 import { useCart } from '@/context/CartContext';
+import { useBtnLoading } from '@/utils/util';
 
 const sortOptions = [
   { value: 'default', label: '預設排序' },
@@ -18,6 +19,7 @@ export const Products = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('default');
+  const { btnLoading, withBtnLoading } = useBtnLoading();
 
   const pageSize = 10;
 
@@ -83,12 +85,14 @@ export const Products = () => {
   // 加入購物車（使用 Context）
   const { addToCart } = useCart();
   const handleAddToCart = async (product) => {
-    try {
-      const data = { product_id: product.id, qty: 1 };
-      await addToCart(data);
-    } catch (err) {
-      // Context 已處理錯誤提示
-    }
+    await withBtnLoading(`cart_${product.id}`, async () => {
+      try {
+        const data = { product_id: product.id, qty: 1 };
+        await addToCart(data);
+      } catch (err) {
+        console.log(err);
+      }
+    });
   };
 
   if (loading) {
@@ -238,8 +242,8 @@ export const Products = () => {
                           </Link>
                           <button
                             type="button"
+                            disabled={btnLoading[`cart_${product.id}`]}
                             onClick={() => handleAddToCart(product)}
-                            disabled={!product.is_enabled}
                             className="cart-btn"
                           >
                             加入購物車

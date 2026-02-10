@@ -3,9 +3,11 @@ import { getProducts, editProduct, addProduct, deleteProduct } from '@/api/serve
 import { checkLogin } from '@/api/server/login';
 import ProductModal from '@/component/ProductModal';
 import TipsModal from '@/component/TipsModal';
+import { useBtnLoading } from '@/utils/util';
 
 export const ManageProducts = () => {
   const navigate = useNavigate();
+  const { btnLoading, withBtnLoading } = useBtnLoading();
 
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -52,17 +54,6 @@ export const ManageProducts = () => {
     checkAdmin();
     handleGetProducts();
   }, []);
-
-  // 按鈕載入中狀態
-  const [btnLoading, setBtnLoading] = useState({});
-  const withBtnLoading = async (key, callback) => {
-    setBtnLoading((prev) => ({ ...prev, [key]: true }));
-    try {
-      await callback();
-    } finally {
-      setBtnLoading((prev) => ({ ...prev, [key]: false }));
-    }
-  };
 
   const originProduct = {
     title: '',
